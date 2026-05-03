@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>운명의 사다리타기</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        @keyframes shake {
+            0%   { transform: translateX(0); }
+            20%  { transform: translateX(-8px); }
+            40%  { transform: translateX(8px); }
+            60%  { transform: translateX(-6px); }
+            80%  { transform: translateX(6px); }
+            100% { transform: translateX(0); }
+        }
+
+        @keyframes bgPulse {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.7); opacity: 0; }
+            to   { transform: scale(1);   opacity: 1; }
+        }
+
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.3; }
+            50%       { opacity: 0.8; }
+        }
+
+        .shake { animation: shake 0.5s ease-in-out; }
+
+        body {
+            font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+            background-color: #0a0a1a;
+            background-image:
+                radial-gradient(ellipse at 20% 20%, rgba(155, 89, 182, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(255, 215, 0, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(22, 160, 133, 0.04) 0%, transparent 60%),
+                radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.4) 0%, transparent 100%),
+                radial-gradient(1px 1px at 25% 40%, rgba(255,255,255,0.3) 0%, transparent 100%),
+                radial-gradient(1px 1px at 45% 10%, rgba(255,255,255,0.5) 0%, transparent 100%),
+                radial-gradient(1px 1px at 65% 30%, rgba(255,255,255,0.3) 0%, transparent 100%),
+                radial-gradient(1px 1px at 80% 60%, rgba(255,255,255,0.4) 0%, transparent 100%),
+                radial-gradient(1px 1px at 90% 20%, rgba(255,255,255,0.35) 0%, transparent 100%),
+                radial-gradient(1px 1px at 15% 70%, rgba(255,255,255,0.3) 0%, transparent 100%),
+                radial-gradient(1px 1px at 55% 80%, rgba(255,255,255,0.4) 0%, transparent 100%),
+                radial-gradient(1px 1px at 35% 90%, rgba(255,255,255,0.25) 0%, transparent 100%),
+                radial-gradient(1px 1px at 75% 85%, rgba(255,255,255,0.3) 0%, transparent 100%);
+            min-height: 100vh;
+            padding: 24px 16px 40px;
+        }
+
+        h1 {
+            text-align: center;
+            background: linear-gradient(135deg, #FFD700, #FF6B6B, #9B59B6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.8rem;
+            font-weight: 900;
+            filter: drop-shadow(0 0 20px rgba(255,215,0,0.5));
+            letter-spacing: -1px;
+            margin-bottom: 6px;
+            animation: fadeInUp 0.6s ease both;
+        }
+
+        .subtitle {
+            color: rgba(255,255,255,0.4);
+            text-align: center;
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+            letter-spacing: 2px;
+            animation: fadeInUp 0.6s ease 0.1s both;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 28px;
+            max-width: 800px;
+            margin: 0 auto;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+            color: white;
+            animation: fadeInUp 0.6s ease 0.15s both;
+        }
+
+        .card + .card {
+            margin-top: 16px;
+        }
+
+        .setup-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 540px) { .setup-grid { grid-template-columns: 1fr; } }
+
+        .section-title {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .input-row .num {
+            width: 18px;
+            text-align: right;
+            color: rgba(255,255,255,0.25);
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .input-row input {
+            flex: 1;
+            padding: 7px 10px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+            color: white;
+        }
+
+        .input-row input:focus {
+            border-color: #FFD700;
+            box-shadow: 0 0 0 3px rgba(255,215,0,0.15);
+            background: rgba(255,215,0,0.05);
+        }
+
+        .input-row input::placeholder { color: rgba(255,255,255,0.25); }
+
+        .del-btn {
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: rgba(255,80,80,0.15);
+            color: #ff6b6b;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            flex-shrink: 0;
+            transition: background 0.15s;
+        }
+
+        .del-btn:hover { background: rgba(255,80,80,0.3); }
+
+        .add-btn {
+            width: 100%;
+            padding: 7px;
+            background: rgba(255,255,255,0.04);
+            border: 1px dashed rgba(255,255,255,0.15);
+            border-radius: 10px;
+            color: rgba(255,255,255,0.3);
+            cursor: pointer;
+            font-size: 20px;
+            margin-top: 4px;
+            transition: all 0.15s;
+        }
+
+        .add-btn:hover {
+            border-color: #FFD700;
+            color: #FFD700;
+            background: rgba(255,215,0,0.05);
+        }
+
+        .center { text-align: center; }
+
+        .btn {
+            padding: 11px 28px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #FFD700 0%, #FF6B35 50%, #FF006E 100%);
+            color: white;
+            font-size: 16px;
+            padding: 14px 40px;
+            border-radius: 50px;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 30px rgba(255,106,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+            pointer-events: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 40px rgba(255,106,0,0.7);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.08);
+            color: rgba(255,255,255,0.6);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 50px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+
+        .stage {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            background: #0d0d1f;
+            border-radius: 16px;
+            padding: 8px;
+        }
+
+        canvas#cv {
+            display: block;
+            max-width: 100%;
+            border-radius: 16px;
+            background: #0d0d1f;
+        }
+
+        #confettiCv {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 200;
+        }
+
+        .game-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin: 16px 0 10px;
+        }
+
+        .player-btn {
+            border-radius: 50px;
+            padding: 10px 22px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: inherit;
+            border: none;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .player-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+            pointer-events: none;
+        }
+
+        .player-btn:hover:not(.done) {
+            transform: translateY(-2px) scale(1.05);
+            filter: brightness(1.2);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+
+        .player-btn.done {
+            opacity: 0.3;
+            transform: none;
+            filter: none;
+            box-shadow: none !important;
+            cursor: default;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 6px;
+        }
+
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 99;
+        }
+
+        .modal-bg.show { display: flex; }
+
+        .modal {
+            background: #111128;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 28px;
+            padding: 40px 36px;
+            text-align: center;
+            animation: popIn 0.25s ease;
+            max-width: 320px;
+            width: 90%;
+            color: white;
+            box-shadow: 0 20px 80px rgba(0,0,0,0.8);
+        }
+
+        .modal .m-emoji { font-size: 64px; margin-bottom: 8px; }
+        .modal .m-who   { font-size: 24px; font-weight: 800; color: white; }
+        .modal .m-label { color: rgba(255,255,255,0.4); font-size: 14px; margin: 6px 0 14px; }
+        .modal .m-what  { font-size: 34px; font-weight: 900; margin-bottom: 24px; color: #FFD700; text-shadow: 0 0 20px rgba(255,215,0,0.5); }
+    </style>
+</head>
+<body>
+<h1>🪜 운명의 사다리타기</h1>
+<p class="subtitle">✦ 당신의 운명을 사다리가 결정합니다 ✦</p>
+
+<!-- Setup -->
+<div class="card" id="setupCard">
+    <div class="setup-grid">
+        <div>
+            <div class="section-title">👥 참가자</div>
+            <div id="pList"></div>
+            <button class="add-btn" id="addRowBtn">+</button>
+        </div>
+        <div>
+            <div class="section-title">🎁 결과</div>
+            <div id="rList"></div>
+        </div>
+    </div>
+    <div class="center">
+        <button class="btn btn-primary" id="startGameBtn">사다리 생성!</button>
+    </div>
+</div>
+
+<!-- Game -->
+<div class="card" id="gameCard" style="display:none;">
+    <div class="stage">
+        <canvas id="cv"></canvas>
+    </div>
+    <div class="game-btns" id="gameBtns"></div>
+    <div class="action-btns">
+        <button class="btn btn-secondary" id="revealAllBtn">전체 공개</button>
+        <button class="btn btn-secondary" id="backToSetupBtn">다시하기</button>
+    </div>
+</div>
+
+<!-- Confetti canvas (fixed, full-screen) -->
+<canvas id="confettiCv"></canvas>
+
+<!-- Result modal -->
+<div class="modal-bg" id="modalBg">
+    <div class="modal" id="modalBox">
+        <div class="m-emoji" id="mEmoji">🎉</div>
+        <div class="m-who" id="mWho"></div>
+        <div class="m-label">의 결과는</div>
+        <div class="m-what" id="mWhat"></div>
+        <button class="btn btn-primary" id="closeModalBtn">확인</button>
+    </div>
+</div>
+
+<!-- Accessibility live region -->
+<div id="ariaResult" role="status" aria-live="polite" style="position:absolute;left:-9999px;"></div>
+
+<script>
+// ─── Setup ──────────────────────────────────────────────────────────────────
+const DEFAULT_RESULTS = ['1억 당첨!', '꽝!', '행운의 하루', '꽝!'];
+
+let rowCount = 4;
+
+function initSetup() {
+    rowCount = 4;
+    document.getElementById('pList').innerHTML = '';
+    document.getElementById('rList').innerHTML = '';
+    for (let i = 0; i < rowCount; i++) appendRow(i + 1);
+}
+
+function appendRow(n) {
+    const pList = document.getElementById('pList');
+    const pRow = document.createElement('div');
+    pRow.className = 'input-row';
+    pRow.innerHTML =
+        '<span class="num">' + n + '</span>' +
+        '<input type="text" placeholder="참가자 ' + n + '" value="참가자 ' + n + '">';
+    const pDel = document.createElement('button');
+    pDel.className = 'del-btn';
+    pDel.textContent = '×';
+    pDel.addEventListener('click', function() { delRow(pDel); });
+    pRow.appendChild(pDel);
+    pList.appendChild(pRow);
+
+    const def = DEFAULT_RESULTS[(n - 1) % DEFAULT_RESULTS.length];
+    const rList = document.getElementById('rList');
+    const rRow = document.createElement('div');
+    rRow.className = 'input-row';
+
+    const rNum = document.createElement('span');
+    rNum.className = 'num';
+    rNum.textContent = n;
+
+    const rInput = document.createElement('input');
+    rInput.type = 'text';
+    rInput.placeholder = '결과 ' + n;
+    rInput.value = def || '결과 ' + n;
+
+    const rDel = document.createElement('button');
+    rDel.className = 'del-btn';
+    rDel.textContent = '×';
+    rDel.addEventListener('click', function() { delRow(rDel); });
+
+    rRow.appendChild(rNum);
+    rRow.appendChild(rInput);
+    rRow.appendChild(rDel);
+    rList.appendChild(rRow);
+}
+
+function addRow() {
+    rowCount++;
+    appendRow(rowCount);
+}
+
+function delRow(btn) {
+    const pRows = [...document.querySelectorAll('#pList .input-row')];
+    const rRows = [...document.querySelectorAll('#rList .input-row')];
+    if (pRows.length <= 2) return;
+    const el = btn.closest('.input-row');
+    const idx = [...el.parentElement.querySelectorAll('.input-row')].indexOf(el);
+    pRows[idx].remove();
+    rRows[idx].remove();
+    rowCount--;
+    document.querySelectorAll('#pList .input-row .num').forEach(function(s, i) { s.textContent = i + 1; });
+    document.querySelectorAll('#rList .input-row .num').forEach(function(s, i) { s.textContent = i + 1; });
+}
+
+// ─── Ladder generation (Fisher-Yates, bias-reduced) ─────────────────────────
+function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+}
+
+function generateLadder(n, rows) {
+    const ladder = [];
+    for (let r = 0; r < rows; r++) {
+        const row = new Array(n - 1).fill(false);
+        const candidates = shuffle([...Array(n - 1).keys()]);
+        const placed = [];
+        for (const c of candidates) {
+            if (placed.indexOf(c - 1) === -1 && placed.indexOf(c + 1) === -1) {
+                if (Math.random() < 0.55) {
+                    row[c] = true;
+                    placed.push(c);
+                    if (placed.length >= Math.floor((n - 1) / 2 + 1)) break;
+                }
+            }
+        }
+        ladder.push(row);
+    }
+    // Ensure minimum bars
+    let totalBars = ladder.reduce(function(s, row) {
+        return s + row.filter(Boolean).length;
+    }, 0);
+    const minBars = n * 2;
+    if (totalBars < minBars) {
+        for (let attempts = 0; attempts < 200 && totalBars < minBars; attempts++) {
+            const r = Math.floor(Math.random() * rows);
+            const c = Math.floor(Math.random() * (n - 1));
+            if (!ladder[r][c] && (c === 0 || !ladder[r][c-1]) && (c === n-2 || !ladder[r][c+1])) {
+                ladder[r][c] = true;
+                totalBars++;
+            }
+        }
+    }
+    return ladder;
+}
+
+// ─── Game state ──────────────────────────────────────────────────────────────
+let G = {};
+
+function startGame() {
+    const names   = [...document.querySelectorAll('#pList input')].map(function(i) { return i.value.trim() || '?'; });
+    const results = [...document.querySelectorAll('#rList input')].map(function(inp) {
+        return inp.value.trim() || '?';
+    });
+    const n = names.length;
+    const rows = Math.max(10, n * 3);
+
+    const ladder = generateLadder(n, rows);
+
+    const resultMap = names.map(function(_, i) {
+        let col = i;
+        for (let r = 0; r < rows; r++) {
+            if      (col < n - 1 && ladder[r][col])     col++;
+            else if (col > 0     && ladder[r][col - 1]) col--;
+        }
+        return col;
+    });
+
+    G = { names, results, n, rows, ladder, resultMap, revealed: new Array(n).fill(false) };
+
+    document.getElementById('setupCard').style.display = 'none';
+    document.getElementById('gameCard').style.display  = 'block';
+
+    initCanvas();
+    renderLadder([]);
+    buildButtons();
+}
+
+// ─── Canvas geometry ─────────────────────────────────────────────────────────
+const PAD = { x: 55, top: 68, bot: 68 };
+let canvW, canvH, colSp, rowH, dpr;
+
+function cx(c) { return PAD.x + c * colSp; }
+function ry(r) { return PAD.top + r * rowH; }
+
+function initCanvas() {
+    const cv = document.getElementById('cv');
+    dpr = window.devicePixelRatio || 1;
+    const cssW = Math.max(280, Math.min(720, (G.n - 1) * 100 + PAD.x * 2));
+    const cssH = Math.max(280, Math.min(580, G.rows * 30 + PAD.top + PAD.bot));
+    canvW = cssW;
+    canvH = cssH;
+    cv.style.width  = cssW + 'px';
+    cv.style.height = cssH + 'px';
+    cv.width  = Math.round(cssW * dpr);
+    cv.height = Math.round(cssH * dpr);
+    const ctx = cv.getContext('2d');
+    ctx.scale(dpr, dpr);
+    colSp = (canvW - PAD.x * 2) / (G.n - 1);
+    rowH  = (canvH - PAD.top - PAD.bot) / G.rows;
+}
+
+function getPath(startCol) {
+    let col = startCol;
+    const pts = [{ x: cx(col), y: ry(0) }];
+    for (let r = 0; r < G.rows; r++) {
+        let nc = col;
+        if      (col < G.n - 1 && G.ladder[r][col])     nc = col + 1;
+        else if (col > 0        && G.ladder[r][col - 1]) nc = col - 1;
+        const midY = ry(r) + rowH * 0.5;
+        pts.push({ x: cx(col), y: midY });
+        if (nc !== col) pts.push({ x: cx(nc), y: midY });
+        col = nc;
+        pts.push({ x: cx(col), y: ry(r + 1) });
+    }
+    return { pts, resultCol: col };
+}
+
+// ─── Rendering ───────────────────────────────────────────────────────────────
+const COLORS = ['#e74c3c','#3498db','#27ae60','#f39c12','#8e44ad','#16a085','#d35400','#2c3e50','#c0392b','#2980b9'];
+
+function renderLadder(shownPaths, animPath) {
+    const cv  = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, canvW, canvH);
+
+    // Dark background fill
+    ctx.fillStyle = '#0d0d1f';
+    ctx.fillRect(0, 0, canvW, canvH);
+
+    // Vertical lines
+    for (let c = 0; c < G.n; c++) {
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = 3;
+        ctx.moveTo(cx(c), ry(0));
+        ctx.lineTo(cx(c), ry(G.rows));
+        ctx.stroke();
+    }
+
+    // Horizontal bars (neon gold with glow)
+    for (let r = 0; r < G.rows; r++) {
+        for (let c = 0; c < G.n - 1; c++) {
+            if (G.ladder[r][c]) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.strokeStyle = 'rgba(255,215,0,0.6)';
+                ctx.lineWidth = 3;
+                ctx.shadowColor = 'rgba(255,215,0,0.8)';
+                ctx.shadowBlur = 6;
+                ctx.moveTo(cx(c),     ry(r) + rowH * 0.5);
+                ctx.lineTo(cx(c + 1), ry(r) + rowH * 0.5);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                ctx.restore();
+            }
+        }
+    }
+
+    for (let i = 0; i < shownPaths.length; i++) {
+        drawPath(ctx, shownPaths[i].pts, shownPaths[i].color);
+    }
+    if (animPath) drawPath(ctx, animPath.pts, animPath.color);
+
+    // Name labels (top)
+    for (let c = 0; c < G.n; c++) {
+        drawLabel(ctx, G.names[c], cx(c), ry(0) - 34, 'name');
+    }
+    // Result labels (bottom)
+    for (let c = 0; c < G.n; c++) {
+        const owner = G.resultMap.indexOf(c);
+        if (owner >= 0 && G.revealed[owner]) {
+            drawLabel(ctx, G.results[c], cx(c), ry(G.rows) + 34, 'result');
+        } else {
+            drawLabel(ctx, '?', cx(c), ry(G.rows) + 34, 'hidden');
+        }
+    }
+    ctx.restore();
+}
+
+function drawPath(ctx, pts, color) {
+    if (!pts || pts.length < 2) return;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 5;
+    ctx.lineJoin = 'round';
+    ctx.lineCap  = 'round';
+    ctx.shadowColor = color;
+    ctx.shadowBlur  = 8;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(pts[pts.length - 1].x, pts[pts.length - 1].y, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+
+function drawLabel(ctx, text, x, y, kind) {
+    ctx.save();
+    ctx.font = 'bold 13px sans-serif';
+    const w = Math.max(ctx.measureText(text).width + 18, 36);
+    const h = 26, r = 13;
+
+    // Background fill based on label kind
+    if (kind === 'name') {
+        ctx.fillStyle = 'rgba(255,255,255,0.1)';
+    } else if (kind === 'result') {
+        ctx.fillStyle = 'rgba(255,215,0,0.2)';
+    } else {
+        ctx.fillStyle = 'rgba(255,255,255,0.05)';
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(x - w/2 + r, y - h/2);
+    ctx.lineTo(x + w/2 - r, y - h/2);
+    ctx.quadraticCurveTo(x + w/2, y - h/2, x + w/2, y - h/2 + r);
+    ctx.lineTo(x + w/2, y + h/2 - r);
+    ctx.quadraticCurveTo(x + w/2, y + h/2, x + w/2 - r, y + h/2);
+    ctx.lineTo(x - w/2 + r, y + h/2);
+    ctx.quadraticCurveTo(x - w/2, y + h/2, x - w/2, y + h/2 - r);
+    ctx.lineTo(x - w/2, y - h/2 + r);
+    ctx.quadraticCurveTo(x - w/2, y - h/2, x - w/2 + r, y - h/2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Text color based on label kind
+    if (kind === 'name') {
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    } else if (kind === 'result') {
+        ctx.fillStyle = '#FFD700';
+    } else {
+        ctx.fillStyle = 'rgba(255,255,255,0.2)';
+    }
+
+    ctx.textAlign    = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y);
+    ctx.restore();
+}
+
+// ─── Confetti system ─────────────────────────────────────────────────────────
+const particles = [];
+let confettiRaf = null;
+
+function spawnConfetti(count) {
+    count = count || 100;
+    const W = window.innerWidth;
+    for (let i = 0; i < count; i++) {
+        particles.push({
+            x:    Math.random() * W,
+            y:    -10 - Math.random() * 30,
+            vx:   (Math.random() - 0.5) * 6,
+            vy:   4 + Math.random() * 5,
+            g:    0.15,
+            life: 160 + Math.random() * 60,
+            maxLife: 220,
+            color: 'hsl(' + Math.floor(Math.random() * 360) + ',85%,60%)',
+            size:  5 + Math.random() * 5,
+            rot:   Math.random() * Math.PI * 2,
+            vr:    (Math.random() - 0.5) * 0.18,
+            wide:  0.3 + Math.random() * 0.7
+        });
+    }
+    if (!confettiRaf) confettiLoop();
+}
+
+function confettiLoop() {
+    const ccv = document.getElementById('confettiCv');
+    ccv.width  = window.innerWidth;
+    ccv.height = window.innerHeight;
+    const ctx  = ccv.getContext('2d');
+    ctx.clearRect(0, 0, ccv.width, ccv.height);
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x  += p.vx;
+        p.y  += p.vy;
+        p.vy += p.g;
+        p.rot += p.vr;
+        p.life--;
+        if (p.life <= 0 || p.y > ccv.height + 20) { particles.splice(i, 1); continue; }
+        const alpha = Math.min(1, p.life / 30);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.scale(p.wide, 1);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.restore();
+    }
+
+    if (particles.length > 0) {
+        confettiRaf = requestAnimationFrame(confettiLoop);
+    } else {
+        confettiRaf = null;
+        ctx.clearRect(0, 0, ccv.width, ccv.height);
+    }
+}
+
+// ─── Shake effect ─────────────────────────────────────────────────────────────
+function triggerShake(el) {
+    el.classList.remove('shake');
+    requestAnimationFrame(function() {
+        requestAnimationFrame(function() {
+            el.classList.add('shake');
+            el.addEventListener('animationend', function() {
+                el.classList.remove('shake');
+            }, { once: true });
+        });
+    });
+}
+
+// ─── Animation ───────────────────────────────────────────────────────────────
+let shownPaths = [];
+let animating  = false;
+
+function animatePath(pts, color, onDone) {
+    const segs = [];
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) {
+        const len = Math.hypot(pts[i].x - pts[i-1].x, pts[i].y - pts[i-1].y);
+        segs.push(len);
+        total += len;
+    }
+    const dur = Math.max(700, total * 1.6);
+    const t0 = performance.now();
+
+    function frame(now) {
+        const t = Math.min((now - t0) / dur, 1);
+        let drawn = t * total;
+        const partial = [pts[0]];
+        for (let i = 0; i < segs.length; i++) {
+            if (drawn <= 0) break;
+            if (drawn >= segs[i]) {
+                partial.push(pts[i + 1]);
+                drawn -= segs[i];
+            } else {
+                const f = drawn / segs[i];
+                partial.push({
+                    x: pts[i].x + f * (pts[i+1].x - pts[i].x),
+                    y: pts[i].y + f * (pts[i+1].y - pts[i].y)
+                });
+                break;
+            }
+        }
+        renderLadder(shownPaths, { pts: partial, color });
+        if (t < 1) requestAnimationFrame(frame);
+        else onDone();
+    }
+    requestAnimationFrame(frame);
+}
+
+// ─── Interaction ─────────────────────────────────────────────────────────────
+function buildButtons() {
+    shownPaths = [];
+    animating  = false;
+    const div = document.getElementById('gameBtns');
+    div.innerHTML = '';
+    G.names.forEach(function(name, i) {
+        const b = document.createElement('button');
+        b.className = 'player-btn';
+        b.id = 'pb' + i;
+        b.textContent = name;
+        const col = COLORS[i % COLORS.length];
+        b.style.background = col;
+        b.style.boxShadow = '0 4px 15px ' + col + '66';
+        b.addEventListener('click', function() { pickPlayer(i); });
+        div.appendChild(b);
+    });
+}
+
+function pickPlayer(idx) {
+    if (animating || G.revealed[idx]) return;
+    animating = true;
+    const color = COLORS[idx % COLORS.length];
+    const result = getPath(idx);
+    const pts = result.pts;
+    const resultCol = result.resultCol;
+    animatePath(pts, color, function() {
+        G.revealed[idx] = true;
+        shownPaths.push({ pts, color });
+        document.getElementById('pb' + idx).classList.add('done');
+        animating = false;
+        renderLadder(shownPaths);
+        setTimeout(function() { showModal(G.names[idx], G.results[resultCol]); }, 200);
+    });
+}
+
+function revealAll() {
+    if (animating) return;
+    G.names.forEach(function(_, i) {
+        if (G.revealed[i]) return;
+        G.revealed[i] = true;
+        const result = getPath(i);
+        shownPaths.push({ pts: result.pts, color: COLORS[i % COLORS.length] });
+        document.getElementById('pb' + i).classList.add('done');
+    });
+    renderLadder(shownPaths);
+}
+
+function backToSetup() {
+    document.getElementById('gameCard').style.display  = 'none';
+    document.getElementById('setupCard').style.display = 'block';
+}
+
+function showModal(name, result) {
+    document.getElementById('mEmoji').textContent = '🎉';
+    document.getElementById('mWho').textContent   = name;
+    document.getElementById('mWhat').textContent  = result;
+    document.getElementById('modalBg').classList.add('show');
+    document.getElementById('ariaResult').textContent = name + '의 결과: ' + result;
+    spawnConfetti(120);
+}
+
+function closeModal() {
+    document.getElementById('modalBg').classList.remove('show');
+}
+
+// ─── Distribution simulator (independent of generator) ──────────────────────
+function simulate(ladderCoords, n, rows, iters) {
+    iters = iters || 10000;
+    const counts = new Array(n).fill(0);
+    for (let iter = 0; iter < iters; iter++) {
+        for (let start = 0; start < n; start++) {
+            let col = start;
+            for (let r = 0; r < rows; r++) {
+                const barLeft  = ladderCoords[r] && ladderCoords[r][col - 1] === true;
+                const barRight = ladderCoords[r] && ladderCoords[r][col]     === true;
+                if      (col < n - 1 && barRight) col++;
+                else if (col > 0     && barLeft)  col--;
+            }
+            counts[col]++;
+        }
+    }
+    const expected = iters;
+    return counts.map(function(c) { return (c - expected) / expected; });
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+document.getElementById('addRowBtn').addEventListener('click', addRow);
+document.getElementById('startGameBtn').addEventListener('click', startGame);
+document.getElementById('revealAllBtn').addEventListener('click', revealAll);
+document.getElementById('backToSetupBtn').addEventListener('click', backToSetup);
+document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+document.getElementById('modalBg').addEventListener('click', closeModal);
+document.getElementById('modalBox').addEventListener('click', function(e) { e.stopPropagation(); });
+
+initSetup();
+</script>
+</body>
+</html>
